@@ -46,7 +46,6 @@ namespace msk {
     }
 
 
-
     Matrix Matrix::operator+(const Matrix &m) const {
         require_same_shape(*this, m);
         Matrix result(_rows, _cols);
@@ -86,7 +85,8 @@ namespace msk {
                 result(i, j) = (*this)(i, j) * k;
         return result;
     }
-    std::vector<double> Matrix::operator*(const std::vector<double>& v) const {
+
+    std::vector<double> Matrix::operator*(const std::vector<double> &v) const {
         if (static_cast<int>(v.size()) != _cols) {
             throw std::invalid_argument("Vector size does not match with the matrix columns number.");
         }
@@ -120,6 +120,20 @@ namespace msk {
         for (int i = 0; i < _rows; i++)
             for (int j = 0; j < _cols; j++)
                 result(j, i) = (*this)(i, j);
+        return result;
+    }
+
+    Matrix Matrix::select_rows(const std::vector<int> &rows_indexes) const {
+        Matrix result(rows_indexes.size(), _cols);
+        for (int i = 0; i < rows_indexes.size(); i++) {
+            double row_index = rows_indexes[i];
+            if (row_index < 0 || row_index >= rows()) {
+                throw std::out_of_range("Row index out of range");
+            }
+            for (int j = 0; j < _cols; j++) {
+                result(i, j) = (*this)(rows_indexes[i], j);
+            }
+        }
         return result;
     }
 }

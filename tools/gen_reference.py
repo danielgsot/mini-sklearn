@@ -1,27 +1,29 @@
-"""Genera datos de referencia con scikit-learn real.
-
-Uso:  pip install scikit-learn numpy
-      python tools/gen_reference.py
-
-Crea tests/data/linreg_reference.csv con X, y y las predicciones de sklearn.
-Mas adelante tus tests en C++ leeran ese CSV y compararan.
-"""
-import os
 import numpy as np
-from sklearn.linear_model import LinearRegression
 from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LinearRegression
 
-rng = np.random.default_rng(0)
-X = rng.normal(50, 10, size=(200, 2))
-y = 0.5 * X[:, 0] + 0.2 * X[:, 1] + 10 + rng.normal(0, 1, 200)
+# 8 rows, 2 features. Relationship: y = x0 + 2*x1 + 1
+X = np.array([
+    [0.0, 0.0],
+    [1.0, 1.0],
+    [2.0, 0.0],
+    [0.0, 2.0],
+    [0.0, 0.0],
+    [1.0, 1.0],
+    [2.0, 0.0],
+    [0.0, 2.0]
+])
+y = np.array([1.0, 4.0, 3.0, 5.0, 1.0, 4.0, 3.0, 5.0])
 
-Xs = StandardScaler().fit_transform(X)
-model = LinearRegression().fit(Xs, y)
-pred = model.predict(Xs)
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
 
-print("coef:", model.coef_, "intercept:", model.intercept_, "R2:", model.score(Xs, y))
+model = LinearRegression()
+model.fit(X_scaled, y)
 
-os.makedirs("tests/data", exist_ok=True)
-np.savetxt("tests/data/linreg_reference.csv",
-           np.column_stack([X, y, pred]),
-           delimiter=",", header="x0,x1,y,sklearn_pred", comments="")
+print("--- Scikit-Learn Reference ---")
+print(f"Coefficients: {model.coef_}")
+print(f"Intercept:    {model.intercept_}")
+print("\n--- C++ Snippet ---")
+for i, row in enumerate(X):
+    print(f"X({i}, 0) = {row[0]}; X({i}, 1) = {row[1]};")

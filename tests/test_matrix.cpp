@@ -67,8 +67,8 @@ TEST(Matrix, AdditionAndSubtraction) {
 TEST(Matrix, OperationsDoNotModifyOperands) {
     const Matrix m1(2, 2, {1, 2, 3, 4});
     const Matrix m2(2, 2, {5, 6, 7, 8});
-    Matrix a = m1;
-    Matrix b = m2;
+    const Matrix a = m1;
+    const Matrix b = m2;
     (void) (a + b);
     (void) (a - b);
     (void) (a * b);
@@ -181,4 +181,75 @@ TEST(Matrix, MultiplyMatrixByStdVectorBasisExtractsFirstColumn) {
     std::vector<double> expected = {1.0, 4.0};
 
     EXPECT_EQ(m * v, expected);
+}
+
+
+TEST(MatrixTest, SelectRows) {
+    msk::Matrix m(3, 2);
+    m(0, 0) = 1.0; m(0, 1) = 2.0;
+    m(1, 0) = 3.0; m(1, 1) = 4.0;
+    m(2, 0) = 5.0; m(2, 1) = 6.0;
+
+    std::vector<int> indices = {2, 0, 2};
+    msk::Matrix selected = m.select_rows(indices);
+
+    EXPECT_EQ(selected.rows(), 3);
+    EXPECT_EQ(selected.cols(), 2);
+    EXPECT_EQ(selected(0, 0), 5.0);
+    EXPECT_EQ(selected(0, 1), 6.0);
+    EXPECT_EQ(selected(1, 0), 1.0);
+    EXPECT_EQ(selected(2, 0), 5.0);
+
+    EXPECT_THROW(m.select_rows({3}), std::out_of_range);
+    EXPECT_THROW(m.select_rows({-1}), std::out_of_range);
+}
+
+
+TEST(MatrixTest, SelectRowsValidAndDuplicates) {
+    msk::Matrix m(3, 2);
+    m(0, 0) = 1.0; m(0, 1) = 2.0;
+    m(1, 0) = 3.0; m(1, 1) = 4.0;
+    m(2, 0) = 5.0; m(2, 1) = 6.0;
+
+    // Reordena filas y repite el índice 2 (muestreo con reemplazo)
+    const std::vector<int> row_indices = {2, 0, 2, 1};
+    const msk::Matrix selected = m.select_rows(row_indices);
+
+    ASSERT_EQ(selected.rows(), 4);
+    ASSERT_EQ(selected.cols(), 2);
+
+    // Fila 0 -> original 2
+    EXPECT_DOUBLE_EQ(selected(0, 0), 5.0);
+    EXPECT_DOUBLE_EQ(selected(0, 1), 6.0);
+
+    // Fila 1 -> original 0
+    EXPECT_DOUBLE_EQ(selected(1, 0), 1.0);
+    EXPECT_DOUBLE_EQ(selected(1, 1), 2.0);
+
+    // Fila 2 -> original 2 (repetida)
+    EXPECT_DOUBLE_EQ(selected(2, 0), 5.0);
+    EXPECT_DOUBLE_EQ(selected(2, 1), 6.0);
+
+    // Fila 3 -> original 1
+    EXPECT_DOUBLE_EQ(selected(3, 0), 3.0);
+    EXPECT_DOUBLE_EQ(selected(3, 1), 4.0);
+}
+
+TEST(MatrixTest, SelectRowsEmptyIndices) {
+    msk::Matrix m(3, 2);
+    const msk::Matrix selected = m.select_rows({});
+
+    EXPECT_EQ(selected.rows(), 0);
+    EXPECT_EQ(selected.cols(), 2);
+}
+
+TEST(MatrixTest, SelectRowsOutOfRangeThrows) {
+    msk::Matrix m(3, 2);
+
+    EXPECT_THROW(m.select_rows({-1}), std::out_of_range);
+    EXPECT_THROW(m.select_rows({3}), std::out_of_range);
+    EXPECT_THROW(m.select_rows({0, 1, 5}), std::out_of_range);
+
+    msk::Matrix empty_m(0, 2);
+    EXPECT_THROW(empty_m.select_rows({0}), std::out_of_range);
 }

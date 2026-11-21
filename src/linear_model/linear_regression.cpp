@@ -63,6 +63,7 @@ namespace msk {
             double current_MSE = msk::mean_squared_error(y, y_pred);
 
             if (!std::isfinite(current_MSE)) {
+                _w.clear();
                 throw std::runtime_error("Model diverged (MSE is NaN or Infinity). Try reducing the learning_rate.");
             }
 

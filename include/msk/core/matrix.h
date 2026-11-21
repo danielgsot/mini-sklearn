@@ -29,6 +29,8 @@ namespace msk {
 
         Matrix transpose() const;
 
+        Matrix select_rows(const std::vector<int>& rows_indexes) const;
+
 
     };
 }
