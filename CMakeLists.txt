@@ -21,6 +21,8 @@ add_library(msk STATIC
         src/linear_model/linear_regression.cpp
         include/msk/model_selection/train_test_split.h
         src/model_selection/train_test_split.cpp
+        include/msk/io/csv.h
+        src/io/csv.cpp
 )
 target_include_directories(msk PUBLIC include)
 if(NOT MSVC)
@@ -52,6 +54,7 @@ if(MSK_BUILD_TESTS)
             tests/test_transformer.cpp
             tests/test_linear_regression.cpp
             tests/test_train_test_split.cpp
+            tests/test_csv.cpp
     )
     target_link_libraries(msk_tests PRIVATE msk GTest::gtest_main)
     include(GoogleTest)
