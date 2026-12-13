@@ -8,8 +8,6 @@ namespace msk{
     Matrix read_csv(std::istream& in, char delimiter = ',', bool has_header = false);
     Matrix read_csv_file(const std::string& path, char delimiter = ',', bool has_header = false);
 
-
-
 }
 
 
